@@ -1,1 +1,131 @@
-Welcome to the crvscience-aeroflyway wiki!
+# AeroFlyway (`crvscience-aeroflyway` v0.6.0)
+
+> Native Rust wgpu/WGSL 100k-agent multi-flyway GIS workstation with Startup Campaign Hub, VIIRS nighttime skyglow Lights-Out collision modeling, NEXRAD/Aloft vertical radar profile ingestion, 365-day phenology, CMIP6 + PM2.5 smoke forcing, and WAV STFT bioacoustics
+
+## Quick Links & Mirrors
+- **CRV Science Portal**: https://crvscience.com/apps
+- **GitHub**: https://github.com/bpwhite/crvscience-aeroflyway
+- **Codeberg Mirror**: https://codeberg.org/crvscience/crvscience-aeroflyway
+- **GitLab Mirror**: https://gitlab.com/bpcwhite/crvscience-aeroflyway
+- **SourceForge Mirror**: https://sourceforge.net/p/crv-science-apps/code/ci/crvscience-aeroflyway/tree/
+- **SourceForge Releases (Files)**: https://sourceforge.net/projects/crv-science-apps/files/
+
+## Clone Commands
+```bash
+# GitHub
+git clone https://github.com/bpwhite/crvscience-aeroflyway.git
+
+# Codeberg
+git clone https://codeberg.org/crvscience/crvscience-aeroflyway.git
+
+# GitLab
+git clone https://gitlab.com/bpcwhite/crvscience-aeroflyway.git
+
+# SourceForge
+git clone https://git.code.sf.net/p/crv-science-apps/code -b crvscience-aeroflyway
+```
+
+## Documentation Overview
+
+# AeroFlyway v0.6.0
+
+![AeroFlyway Headless Workbench](validation/headless_screenshot.png)
+
+Pure-Rust desktop aeroecology GIS, `wgpu`/WGSL 100,000-agent multi-flyway simulator, **Startup Campaign Hub**, **VIIRS nighttime skyglow `Lights-Out` urban collision model**, **NEXRAD WSR-88D / ENRAM Aloft vertical radar profile (`VPTS`) analyzer**, continuous 365-day phenology engine, and WAV/GUANO bioacoustic STFT workbench.
+
+## What's New in v0.6.0
+- **Startup Campaign Hub & Native Menu Bar (`src/main.rs`, `src/db.rs`)**:
+  - Launches into an interactive **Startup Campaign Hub** (`AppStage::StartupHub`, bypassable via `aeroflyway --skip-hub`) with SQLite WAL `.db` campaign switching, 5-region global flyway cards, pre-flight climate/curfew sliders, and direct mode launchers (`3D GIS Map`, `NEXRAD/Aloft Radar Lab`, `WAV STFT Lab`, `Batch Sweep Lab`).
+  - Persistent native top menu bar (`File / Corridor / Layers / Tools / Help`) plus keyboard shortcuts (`Space`, `H`, `R`, `L`, `F1`).
+- **VIIRS Nighttime Skyglow & BirdCast `Lights-Out` Collision Mitigation (`src/basemap.rs`, `src/physics.rs`, `compute.wgsl`)**:
+  - Regional VIIRS Day/Night Band (`nW/cm^2/sr`) urban skyglow domes across all 5 global flyways (Portland, Seattle, Sacramento; DFW, San Antonio-Austin; NYC-Newark, Philadelphia; Randstad, Copenhagen-Malmo, Seville; Shanghai, Tianjin-Bohai).
+  - Models nocturnal phototactic attraction, `<300 m AGL` urban canopy disorientation (`flags & 8u`), and non-linear window-lit collision reduction (`Van Doren et al. 2021, PNAS`) controlled by the `23:00-06:00` **Lights-Out Curfew %** slider.
+- **NEXRAD WSR-88D & ENRAM Aloft Vertical Radar Profiles (`VPTS` CSV + S3 Probes, `src/ingest.rs`)**:
+  - Pure-Rust `VPTS` CSV parser (`radar,datetime,height,u,v,...,dens,sd_vvp`), public S3 endpoint probes (`unidata-nexrad-level2-chunks` for `KRTX`, `KMAX`, `KUEX`, `KDDC`, `KEWX`, `KDIX`; `aloftdata.s3-eu-west-1.amazonaws.com` for `nlhrw`, `bejab`, `behel`), Migration Traffic Rate (`MTR`, `birds/km/hr`) integration, and a dedicated **NEXRAD / Aloft Vertical Profile (VPTS)** dock tab.
+
+## Quick Start & Headless CLI
+```bash
+# Launch desktop Startup Campaign Hub + 100k-agent WGSL GIS workstation
+cargo run --release
+
+# Launch directly into the 3D GIS map (skip Startup Hub)
+cargo run --release -- --skip-hub
+
+# Inspect regional NEXRAD / Aloft radar vertical profiles or parse a VPTS CSV
+cargo run --release -- radar --region palearctic
+cargo run --release -- radar --region pacific --vpts-csv sample_vpts.csv
+
+# Run Rayon multi-scenario sweeps jointly varying turbine cut-in & Lights-Out curfew %
+cargo run --release -- batch --region atlantic --ssp ssp245 --cut-in 3.5,5.0,6.0 --lights-out 0,50,85 --export-best-geojson
+```
+
+## Citation & CRV Science Apps Hub
+
+- **CRV Science Apps Hub**: <https://crvscience.com/apps>
+- **Companion Preprint (`APP-PREPRINT-13`)**: [AeroFlyway: Tracking Bird Migration with Weather Radar, Skyglow Maps, and Nighttime Flight Calls](https://crvscience.com/apps/preprints/aeroflyway-avian-migration-radar)
+- **Zenodo Concept DOI**: [10.5281/zenodo.24222366](https://doi.org/10.5281/zenodo.24222366)
+- **Validation Suite & Telemetry**: [`validation/README.md`](validation/README.md) (`cargo test`)
+- **Machine-Readable Metadata**: [`CITATION.cff`](CITATION.cff)
+
+```bibtex
+@article{White2026AeroFlyway,
+  author  = {White, Bryan P.},
+  title   = {AeroFlyway: Tracking Bird Migration with Weather Radar, Skyglow Maps, and Nighttime Flight Calls},
+  journal = {CRV Science Apps Preprints},
+  year    = {2026},
+  doi     = {10.5281/zenodo.24222366},
+  url     = {https://crvscience.com/apps/preprints/aeroflyway-avian-migration-radar},
+  note    = {Software v0.6.0; Preprint ID: APP-PREPRINT-13}
+}
+```
+
+## Citation (`CITATION.cff`)
+```yaml
+cff-version: 1.2.0
+message: "If you use this software or its validation datasets, please cite both the software repository and the accompanying CRV Science Apps monograph."
+type: software
+title: "AeroFlyway: GPU-Accelerated Continental Avian Migration Simulation, NEXRAD Radar Ingestion, and Bioacoustic Flight-Call Classification"
+version: "0.6.0"
+date-released: "2026-11-14"
+doi: "10.5281/zenodo.24222366"
+url: "https://crvscience.com/apps"
+repository-code: "https://github.com/bpwhite/crvscience-aeroflyway"
+license: "GPL-3.0-or-later"
+authors:
+  - family-names: "White"
+    given-names: "Bryan P."
+    affiliation: "CRV Science Labs"
+    orcid: "https://orcid.org/0000-0003-4191-3511"
+keywords:
+  - "avian migration"
+  - "NEXRAD radar"
+  - "bioacoustics"
+  - "light pollution"
+  - "Rust"
+preferred-citation:
+  type: article
+  title: "AeroFlyway: Tracking Bird Migration with Weather Radar, Skyglow Maps, and Nighttime Flight Calls"
+  authors:
+    - family-names: "White"
+      given-names: "Bryan P."
+      affiliation: "CRV Science Labs"
+      orcid: "https://orcid.org/0000-0003-4191-3511"
+  year: 2026
+  journal: "CRV Science Apps Preprints"
+  doi: "10.5281/zenodo.24222366"
+  url: "https://crvscience.com/apps/preprints/aeroflyway-avian-migration-radar"
+  notes: "Preprint ID: APP-PREPRINT-13"
+references:
+  - type: article
+    title: "The CRV Science App Network: Twenty Open-Source Rust Programs for Science, Data, and Simulation"
+    authors:
+      - family-names: "White"
+        given-names: "Bryan P."
+        affiliation: "CRV Science Labs"
+        orcid: "https://orcid.org/0000-0003-4191-3511"
+    year: 2026
+    journal: "CRV Science Apps Preprints"
+    doi: "10.5281/zenodo.24222398"
+    url: "https://crvscience.com/apps/preprints/crv-science-public-apps-network"
+    notes: "Preprint ID: APP-PREPRINT-01 (CRV Science Open-Source Apps Network Overview)"
+```
